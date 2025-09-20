@@ -1,0 +1,81 @@
+#!/bin/bash
+# AIエージェント設計支援システム - 実行スクリプト
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DESIGNER_SCRIPT="$SCRIPT_DIR/designer.py"
+
+# Pythonの確認
+if ! command -v python3 &> /dev/null; then
+    echo "❌ Python3が見つかりません。Pythonをインストールしてください。"
+    exit 1
+fi
+
+# 必要なパッケージのチェックとインストール
+check_and_install_dependencies() {
+    echo "📦 依存関係をチェック中..."
+    
+    # 必要なパッケージをチェック
+    python3 -c "import yaml, pathlib, json, argparse" 2>/dev/null || {
+        echo "📥 必要なパッケージをインストール中..."
+        pip3 install pyyaml --user
+    }
+    
+    echo "✅ 依存関係のチェック完了"
+}
+
+# ヘルプメッセージ
+show_help() {
+    cat << EOF
+🤖 AIエージェント設計支援システム
+
+使用方法:
+  $0 <command> [options]
+
+コマンド:
+  create <project_name>  新しいプロジェクトを作成
+  load <project_name>    既存プロジェクトを読み込み
+  design <project_name>  プロジェクトの設計を開始
+  list                   プロジェクト一覧を表示
+
+オプション:
+  -w, --workspace <dir>  ワークスペースディレクトリを指定 (デフォルト: ./projects)
+  -h, --help            このヘルプを表示
+
+例:
+  $0 create my-chatbot
+  $0 design my-chatbot
+  $0 list
+
+EOF
+}
+
+# メイン処理
+main() {
+    # 引数がない場合はヘルプを表示
+    if [ $# -eq 0 ]; then
+        show_help
+        exit 0
+    fi
+    
+    # ヘルプオプションの処理
+    case "$1" in
+        -h|--help)
+            show_help
+            exit 0
+            ;;
+    esac
+    
+    # 依存関係のチェック
+    check_and_install_dependencies
+    
+    # デザイナースクリプトを実行
+    echo "🚀 AIエージェント設計システムを開始..."
+    echo ""
+    
+    python3 "$DESIGNER_SCRIPT" "$@"
+}
+
+# スクリプト実行
+main "$@"

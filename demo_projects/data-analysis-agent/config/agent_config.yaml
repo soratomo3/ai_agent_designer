@@ -1,0 +1,22 @@
+agent:
+  description: 大量のデータから価値のある洞察を自動的に抽出し、ビジネス判断を支援する
+  name: data-analysis-agent
+  version: 1.0.0
+constraints:
+- データプライバシーの保護
+- 処理時間30分以内
+- メモリ使用量8GB以下
+- 結果の解釈可能性
+- 監査ログの保持
+learning:
+  data_source: 売上データ、顧客行動データ、市場データ、過去の分析結果
+  learning_goals: 予測精度の向上、異常検出能力の向上、業務に役立つ洞察の発見
+metrics:
+  success_metrics: 予測精度90%以上、レポート生成時間15分以内、異常検出率95%以上、ユーザー採用率80%以上
+tools:
+- Pandas/NumPy
+- Scikit-learn
+- Matplotlib/Seaborn
+- データベース接続
+- Slack通知
+- レポート生成ツール

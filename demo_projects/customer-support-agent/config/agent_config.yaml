@@ -1,0 +1,21 @@
+agent:
+  description: 顧客からの問い合わせに24時間自動応答し、適切なサポートを提供する
+  name: customer-support-agent
+  version: 1.0.0
+constraints:
+- 個人情報保護の遵守
+- 応答時間5秒以内
+- 24時間稼働
+- 多言語対応（日本語・英語）
+- エスカレーション基準の厳守
+learning:
+  data_source: 過去の問い合わせ履歴、FAQ、製品マニュアル、サポートガイドライン
+  learning_goals: 回答精度の向上、顧客満足度の向上、適切なエスカレーション判断
+metrics:
+  success_metrics: 正答率85%以上、顧客満足度4.2以上、エスカレーション適正率90%以上、平均応答時間3秒以内
+tools:
+- Slack API
+- 社内ナレッジベース検索
+- チケット管理システム
+- 顧客データベース
+- メール送信システム

@@ -1,0 +1,141 @@
+agent:
+  name: my-ai-agent
+  version: 1.0.0
+  description: 個人化された学習プランの提案
+  type: RenPyストーリー学習支援エージェント
+
+# 対象ユーザー設定
+target_users: RenPyでゲーム開発進行中で開発プロセスを学びたい人
+
+# ドメイン設定
+domain: ビジュアルノベル開発のアジャイル・スクラム開発
+
+# 使用ツール
+tools:
+- RenPy公式ドキュメント・チュートリアル
+- Web検索（RenPy関連情報）
+- itch.io API（ビジュアルノベル事例調査）
+- GitHub API（RenPyプロジェクト参照）
+
+# 制約条件
+constraints:
+- RenPy公式ドキュメントの利用制限に準拠
+- 主にRenPyエンジン中心の学習内容
+- インターネット接続が必要
+
+# 学習・データ設計
+learning:
+  data_sources:
+  - シナリオ執筆経験・文章力レベル
+  - 現在のプロジェクト進捗・開発段階
+  approach:
+  - ストーリー・スクリプト重視学習
+  - 物語構成・キャラクター開発の段階的指導
+  - ストーリーに合わせたRenPyスクリプト学習
+
+# 評価指標
+metrics:
+- name: シナリオ執筆力の向上
+  description: 文字数、構成力の改善を測定
+  weight: 0.4
+- name: 学習完了率・継続率
+  description: エージェントの使いやすさと学習の継続性
+  weight: 0.3
+- name: 完成作品の評価・レビュー
+  description: 最終的な作品品質の測定
+  weight: 0.3
+
+# フェーズ別学習設定
+learning_phases:
+  planning:
+    description: 企画・シナリオ作成段階
+    focus_areas:
+    - ストーリー企画
+    - キャラクター設定
+    - 世界観構築
+    - RenPy基本理解
+    estimated_duration: 1-2週間
+    
+  scripting:
+    description: RenPyスクリプト実装段階
+    focus_areas:
+    - スクリプト構文習得
+    - 対話システム実装
+    - 基本的なUI作成
+    - シーン遷移管理
+    estimated_duration: 2-3週間
+    
+  production:
+    description: アート・リソース制作段階
+    focus_areas:
+    - アセット統合
+    - 音響効果実装
+    - 視覚効果追加
+    - パフォーマンス最適化
+    estimated_duration: 3-4週間
+    
+  testing:
+    description: テスト・デバッグ段階
+    focus_areas:
+    - バグ検出・修正
+    - プレイテスト実行
+    - ユーザビリティ改善
+    - 品質保証
+    estimated_duration: 1週間
+    
+  release:
+    description: 配布・マーケティング段階
+    focus_areas:
+    - パッケージング
+    - 配布プラットフォーム対応
+    - 宣伝材料作成
+    - コミュニティ対応
+    estimated_duration: 1週間
+
+# ユーザーレベル設定
+user_levels:
+  beginner:
+    description: RenPy初心者
+    characteristics:
+    - プログラミング経験なし
+    - ビジュアルノベル制作初回
+    - 基本概念から学習必要
+    
+  intermediate:
+    description: RenPy中級者
+    characteristics:
+    - 基本的なスクリプト作成可能
+    - 簡単なVN制作経験あり
+    - より高度なテクニック習得希望
+    
+  advanced:
+    description: RenPy上級者
+    characteristics:
+    - 複雑なシステム実装可能
+    - 複数作品制作経験
+    - 最適化・高度な機能に興味
+
+# API設定
+api_endpoints:
+  renpy_docs: https://www.renpy.org/doc/html/
+  itch_io: https://itch.io/api/1/
+  github: https://api.github.com/
+
+# ログ設定
+logging:
+  level: INFO
+  file: logs/agent.log
+  max_size: 10MB
+  backup_count: 5
+
+# パフォーマンス設定
+performance:
+  max_concurrent_requests: 10
+  timeout_seconds: 30
+  cache_duration: 3600  # 1時間
+
+# セキュリティ設定
+security:
+  rate_limit_per_hour: 100
+  allowed_file_types: ['.rpy', '.txt', '.md', '.yaml', '.json']
+  max_file_size: 5MB

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent Designer - Web版</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/17.0.2/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/17.0.2/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/6.26.0/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 4px solid #3498db;
+            width: 20px;
+            height: 20px;
+            animation: spin 2s linear infinite;
+            margin: 0 auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const AIAgentDesignerWeb = () => {
+            const [currentScreen, setCurrentScreen] = useState('main');
+            const [projects, setProjects] = useState([]);
+            const [loading, setLoading] = useState(false);
+            const [agentOutput, setAgentOutput] = useState('');
+            const [userProfile, setUserProfile] = useState({
+                scenario_experience: 'beginner',
+                current_project_phase: 'planning',
+                learning_time: 2,
+                goals: []
+            });
+
+            // Claude API連携関数
+            const callClaudeAPI = async (prompt) => {
+                setLoading(true);
+                try {
+                    const response = await fetch("https://api.anthropic.com/v1/messages", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify({
+                            model: "claude-sonnet-4-20250514",
+                            max_tokens: 1000,
+                            messages: [
+                                { 
+                                    role: "user", 
+                                    content: `RenPyストーリー学習支援エージェントとして以下のリクエストに応答してください：
+
+ユーザープロファイル:
+- 経験レベル: ${userProfile.scenario_experience}
+- 現在フェーズ: ${userProfile.current_project_phase}
+- 学習時間: ${userProfile.learning_time}時間/日
+
+リクエスト: ${prompt}
+
+JSON形式で応答してください。`
+                                }
+                            ]
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    return data.content[0].text;
+                } catch (error) {
+                    console.error('Claude API Error:', error);
+                    return `エラー: API接続に失敗しました - ${error.message}`;
+                }
+            };
+
+            // 学習プラン生成
+            const generateLearningPlan = async () => {
+                const prompt = "個人化された学習プランを生成してください。フェーズ別の学習内容、推定時間、次のステップ、関連リソースを含めてください。";
+                const result = await callClaudeAPI(prompt);
+                setAgentOutput(result);
+                setLoading(false);
+            };
+
+            // 進捗分析
+            const analyzeProgress = async () => {
+                const prompt = "現在の学習進捗を分析してください。シナリオ品質、技術スキル、改善領域を評価して、具体的な推奨事項を提供してください。";
+                const result = await callClaudeAPI(prompt);
+                setAgentOutput(result);
+                setLoading(false);
+            };
+
+            // プロジェクト作成
+            const createProject = async (projectName) => {
+                const prompt = `新しいAIエージェントプロジェクト「${projectName}」を作成してください。プロジェクト構造、主要機能、設定内容を含めてJSON形式で応答してください。`;
+                const result = await callClaudeAPI(prompt);
+                setAgentOutput(`新プロジェクト作成結果:\n\n${result}`);
+                setLoading(false);
+            };
+
+            const MainScreen = () => (
+                <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 p-6">
+                    <div className="max-w-6xl mx-auto">
+                        <div className="text-center mb-8">
+                            <h1 className="text-5xl font-bold text-gray-800 mb-4">
+                                🤖 AI Agent Designer
+                            </h1>
+                            <p className="text-xl text-gray-600 mb-2">
+                                Web統合版 - Claude API連携システム
+                            </p>
+                            <div className="bg-green-100 border border-green-400 rounded p-4 max-w-2xl mx-auto">
+                                <p className="text-green-700">
+                                    ✅ Claude API連携準備完了 - リアルタイムAIエージェント機能
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                            <div 
+                                className="bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl transition-all border-2 border-transparent hover:border-blue-300 transform hover:scale-105"
+                                onClick={() => setCurrentScreen('agent')}
+                            >
+                                <div className="text-4xl mb-4 text-center">🎭</div>
+                                <h3 className="text-xl font-semibold text-gray-800 mb-2">エージェント実行</h3>
+                                <p className="text-gray-600 text-sm">
+                                    RenPy学習支援エージェントを実行
+                                </p>
+                            </div>
+
+                            <div 
+                                className="bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl transition-all border-2 border-transparent hover:border-green-300 transform hover:scale-105"
+                                onClick={() => setCurrentScreen('create')}
+                            >
+                                <div className="text-4xl mb-4 text-center">✨</div>
+                                <h3 className="text-xl font-semibold text-gray-800 mb-2">プロジェクト作成</h3>
+                                <p className="text-gray-600 text-sm">
+                                    新しいAIエージェントプロジェクト作成
+                                </p>
+                            </div>
+
+                            <div 
+                                className="bg-white rounded-lg shadow-lg p-6 cursor-pointer hover:shadow-xl transition-all border-2 border-transparent hover:border-purple-300 transform hover:scale-105"
+                                onClick={() => setCurrentScreen('projects')}
+                            >
+                                <div className="text-4xl mb-4 text-center">📁</div>
+                                <h3 className="text-xl font-semibold text-gray-800 mb-2">プロジェクト管理</h3>
+                                <p className="text-gray-600 text-sm">
+                                    既存プロジェクトの管理・編集
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="bg-white rounded-lg shadow-lg p-6">
+                            <h3 className="text-2xl font-semibold mb-4 text-center">🚀 システム機能概要</h3>
+                            <div className="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <h4 className="font-semibold text-lg mb-2">🎯 主要機能</h4>
+                                    <ul className="space-y-2 text-sm text-gray-700">
+                                        <li>• リアルタイム学習プラン生成</li>
+                                        <li>• AI駆動の進捗分析</li>
+                                        <li>• フェーズ別学習ガイド</li>
+                                        <li>• 個人化された推奨事項</li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 className="font-semibold text-lg mb-2">🛠️ 技術仕様</h4>
+                                    <ul className="space-y-2 text-sm text-gray-700">
+                                        <li>• Claude Sonnet 4 API連携</li>
+                                        <li>• React + TailwindCSS UI</li>
+                                        <li>• リアルタイム結果表示</li>
+                                        <li>• レスポンシブデザイン</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const AgentScreen = () => (
+                <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-100 p-6">
+                    <div className="max-w-6xl mx-auto">
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-3xl font-bold text-gray-800">🎭 RenPy学習支援エージェント</h2>
+                            <button 
+                                onClick={() => setCurrentScreen('main')}
+                                className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600 transition-colors"
+                            >
+                                ← 戻る
+                            </button>
+                        </div>
+
+                        <div className="grid lg:grid-cols-2 gap-6">
+                            <div className="bg-white rounded-lg shadow-lg p-6">
+                                <h3 className="text-xl font-semibold mb-4">⚙️ ユーザー設定</h3>
+                                
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                                            経験レベル
+                                        </label>
+                                        <select 
+                                            value={userProfile.scenario_experience}
+                                            onChange={(e) => setUserProfile({...userProfile, scenario_experience: e.target.value})}
+                                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                        >
+                                            <option value="beginner">🌱 初心者</option>
+                                            <option value="intermediate">🌿 中級者</option>
+                                            <option value="advanced">🌳 上級者</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                                            現在の開発フェーズ
+                                        </label>
+                                        <select 
+                                            value={userProfile.current_project_phase}
+                                            onChange={(e) => setUserProfile({...userProfile, current_project_phase: e.target.value})}
+                                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                        >
+                                            <option value="planning">📖 企画・シナリオ作成</option>
+                                            <option value="scripting">💻 スクリプト実装</option>
+                                            <option value="production">🎨 制作・統合</option>
+                                            <option value="testing">🧪 テスト・デバッグ</option>
+                                            <option value="release">🚀 配布・マーケティング</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                                            1日の学習時間: {userProfile.learning_time}時間
+                                        </label>
+                                        <input
+                                            type="range"
+                                            min="1"
+                                            max="8"
+                                            value={userProfile.learning_time}
+                                            onChange={(e) => setUserProfile({...userProfile, learning_time: parseInt(e.target.value)})}
+                                            className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                                        />
+                                        <div className="flex justify-between text-xs text-gray-500 mt-1">
+                                            <span>1時間</span>
+                                            <span>8時間</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="flex space-x-3 mt-6">
+                                    <button 
+                                        onClick={generateLearningPlan}
+                                        disabled={loading}
+                                        className="flex-1 px-4 py-3 bg-green-500 text-white rounded-lg hover:bg-green-600 disabled:opacity-50 transition-colors font-medium"
+                                    >
+                                        {loading ? '🤖 実行中...' : '📚 学習プラン生成'}
+                                    </button>
+                                    <button 
+                                        onClick={analyzeProgress}
+                                        disabled={loading}
+                                        className="flex-1 px-4 py-3 bg-purple-500 text-white rounded-lg hover:bg-purple-600 disabled:opacity-50 transition-colors font-medium"
+                                    >
+                                        {loading ? '🤖 分析中...' : '📊 進捗分析'}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="bg-white rounded-lg shadow-lg p-6">
+                                <h3 className="text-xl font-semibold mb-4">🤖 AI応答結果</h3>
+                                
+                                <div className="bg-gray-900 text-green-400 rounded-lg p-4 font-mono text-sm h-96 overflow-y-auto">
+                                    {loading ? (
+                                        <div className="flex flex-col items-center justify-center h-full">
+                                            <div className="loading-spinner mb-4"></div>
+                                            <p>Claude AIが応答を生成中...</p>
+                                        </div>
+                                    ) : agentOutput ? (
+                                        <pre className="whitespace-pre-wrap">{agentOutput}</pre>
+                                    ) : (
+                                        <div className="text-gray-400 text-center h-full flex items-center justify-center">
+                                            <div>
+                                                <div className="text-4xl mb-4">🎭</div>
+                                                <p>RenPy学習支援エージェント待機中</p>
+                                                <p className="text-sm mt-2">左側の設定を行い、ボタンを押してください</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            const CreateScreen = () => {
+                const [projectName, setProjectName] = useState('');
+
+                return (
+                    <div className="min-h-screen bg-gradient-to-br from-yellow-50 to-orange-100 p-6">
+                        <div className="max-w-4xl mx-auto">
+                            <div className="flex justify-between items-center mb-6">
+                                <h2 className="text-3xl font-bold text-gray-800">✨ 新規プロジェクト作成</h2>
+                                <button 
+                                    onClick={() => setCurrentScreen('main')}
+                                    className="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600"
+                                >
+                                    ← 戻る
+                                </button>
+                            </div>
+
+                            <div className="bg-white rounded-lg shadow-lg p-8">
+                                <h3 className="text-2xl font-semibold mb-6">🚀 AIエージェントプロジェクト作成</h3>
+                                
+                                <div className="mb-6">
+                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                        プロジェクト名
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={projectName}
+                                        onChange={(e) => setProjectName(e.target.value)}
+                                        placeholder="例: my-chatbot, data-analyzer, story-generator"
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                                    />
+                                </div>
+
+                                <button 
+                                    onClick={() => projectName && createProject(projectName)}
+                                    disabled={loading || !projectName}
+                                    className="w-full px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:opacity-50 font-medium text-lg"
+                                >
+                                    {loading ? '🤖 作成中...' : '🛠️ プロジェクト作成'}
+                                </button>
+
+                                {agentOutput && (
+                                    <div className="mt-6 bg-gray-100 rounded-lg p-4">
+                                        <h4 className="font-semibold mb-2">📋 作成結果:</h4>
+                                        <pre className="text-sm text-gray-700 whitespace-pre-wrap">{agentOutput}</pre>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                );
+            };
+
+            const getCurrentScreen = () => {
+                switch (currentScreen) {
+                    case 'agent':
+                        return <AgentScreen />;
+                    case 'create':
+                        return <CreateScreen />;
+                    case 'projects':
+                        return <CreateScreen />; // 簡略化
+                    default:
+                        return <MainScreen />;
+                }
+            };
+
+            return getCurrentScreen();
+        };
+
+        ReactDOM.render(<AIAgentDesignerWeb />, document.getElementById('root'));
+    </script>
+</body>
+</html>
